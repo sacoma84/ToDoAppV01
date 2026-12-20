@@ -52,10 +52,17 @@ namespace ToDoAppV01.Controllers
             return View();
         }
 
-
+        /// <summary>
+        /// Create a new ToDo List.
+        /// </summary>
+        /// <param name="toDoListTitle"></param>
+        /// <param name="toDoListDesc"></param>
+        /// <returns></returns>
         [HttpPost]
         public IActionResult CreateNewToDoList(string toDoListTitle, string toDoListDesc)
         {
+            if (!User.Identity?.IsAuthenticated ?? true)
+                return Challenge(); // oder RedirectToAction("Login")
             Trace.WriteLine($"CreateNewToDoList called: toDoListTitle: {toDoListTitle} | toDoListDesc: {toDoListDesc}");
             var userId = _userManager.GetUserId(User);
 
@@ -83,7 +90,8 @@ namespace ToDoAppV01.Controllers
         [HttpPost]
         public IActionResult CreateNewToDoItem(int toDoListId, string toDoText)
         {
-
+            if (!User.Identity?.IsAuthenticated ?? true)
+                return Challenge(); // oder RedirectToAction("Login")
             Trace.WriteLine($"CreateNewToDoItem called: {toDoListId} - {toDoText}");
             ToDoItem newToDoItem = new ToDoItem()
             {
@@ -106,6 +114,8 @@ namespace ToDoAppV01.Controllers
         /// <returns></returns>
         public IActionResult DeleteToDoItem(int id)
         {
+            if (!User.Identity?.IsAuthenticated ?? true)
+                return Challenge(); // oder RedirectToAction("Login")
             var toDoItem = _applicationDbContext.ToDoItems.Find(id);
             if (toDoItem != null)
             {
@@ -115,8 +125,15 @@ namespace ToDoAppV01.Controllers
             return RedirectToAction("Index");
         }
 
+        /// <summary>
+        /// Delete a ToDoList and all its ToDoItems.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         public IActionResult DeleteToDoList(int id)
         {
+            if (!User.Identity?.IsAuthenticated ?? true)
+                return Challenge(); // oder RedirectToAction("Login")
             var toDoList = _applicationDbContext.ToDoLists.Include(l => l.Items).FirstOrDefault(l => l.Id == id);
             if (toDoList != null)
             {
@@ -138,6 +155,8 @@ namespace ToDoAppV01.Controllers
         /// <returns></returns>
         public IActionResult EditToDoList(int toDoListTitleId, string tbxToDoTitle, string tbxToDoDescription)
         {
+            if (!User.Identity?.IsAuthenticated ?? true)
+                return Challenge(); // oder RedirectToAction("Login")
             Trace.WriteLine($"toDoItemId: {toDoListTitleId} | txbToDoTitle: {tbxToDoTitle} | txbToDoDescription: {tbxToDoDescription}");
             var todoListDs = _applicationDbContext.ToDoLists.Find(toDoListTitleId);
             if (todoListDs != null)
@@ -158,6 +177,8 @@ namespace ToDoAppV01.Controllers
         /// <returns></returns>
         public IActionResult EditToDoItem(int toDoItemId, string txbToDoText)
         {
+            if (!User.Identity?.IsAuthenticated ?? true)
+                return Challenge(); // oder RedirectToAction("Login")
             var toDoItem = _applicationDbContext.ToDoItems.Find(toDoItemId);
             if (toDoItem != null)
             {
@@ -177,6 +198,8 @@ namespace ToDoAppV01.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult UpdateStatus([FromBody] UpdateToDoStatusDto dto)
         {
+            if (!User.Identity?.IsAuthenticated ?? true)
+                return Challenge(); // oder RedirectToAction("Login")
             // Beispiel
             var todo = _applicationDbContext.ToDoItems.Find(dto.Id);
             if (todo == null)
