@@ -1,0 +1,322 @@
+﻿
+@* @Html.AntiForgeryToken() *@
+
+
+
+@* <div id="CreateNewToDoListArea" class="card collapse m-1">
+	<div class="card-header">
+		Create New ToDo List
+	</div>
+	<div class="card-body">
+		<form asp-action="CreateNewToDoList" method="post" class="form-control ">
+
+			<div class="col form-group m-2">
+				<input type="text" id="toDoListTitle" name="toDoListTitle" value="" placeholder="Name of new ToDoList" required class="form-control">
+			</div>
+			<div class="col form-group m-2">
+				<input type="text" id="toDoListDesc" name="toDoListDesc" value="" placeholder="Describtion of new ToDoList" required class="form-control">
+			</div>
+			<div class="col form-group m-2">
+				<button class="btn btn-primary" type="submit">Save</button>
+				<button class="btn btn-warning" type="button"
+						data-bs-toggle="collapse"
+						data-bs-target="#CreateNewToDoListArea">
+					Cancel
+				</button>
+			</div>
+
+		</form>
+	</div>
+</div>
+<hr /> *@
+
+<table class="table">
+	<thead>
+	<th>ToDo List</th>
+	<th>Actions</th>
+	</thead>
+	<tbody>
+		@foreach (var todoList in ViewBag.ToDoLists)
+		{
+			<tr>
+				<td>
+					<div class="accordion m-2" id="accordionId_@todoList.Id">
+						<div class="accordion-item ">
+							<h2 class="accordion-header" id="heading_@todoList.Id">
+								@* <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse_@todoList.Id"
+						aria-expanded="true" aria-controls="collapse_@todoList.Id">
+					<strong>@todoList.Id - @todoList.ListTitle</strong>
+				</button> *@
+
+								<button class="accordion-button collapsed"
+										type="button"
+										data-bs-toggle="collapse"
+										data-bs-target="#collapse_@todoList.Id"
+										aria-expanded="false"
+										aria-controls="collapse_@todoList.Id"
+										data-todoid="@todoList.Id">
+									<strong>@todoList.ListTitle</strong>
+								</button>
+
+
+							</h2>
+
+
+							<div id="collapse_@todoList.Id" class="accordion-collapse collapse" aria-labelledby="heading_@todoList.Id" data-bs-parent="#accordion_@todoList.Id">
+								<div class="accordion-body">
+									@todoList.ListDescription
+								</div>
+								<div class="card mb-3">
+
+									<div class="card-body">
+										<!-- #region: ToDoItem -->
+										<table class="table table-light table-striped table-hover">
+											<thead>
+											<th>Done?</th>
+											<th>ToDo</th>
+											<th>Actions</th>
+											</thead>
+											<tbody>
+
+												@foreach (var todoItem in todoList.Items)
+												{
+													<tr>
+														<td class="align-content-center align-items-center">
+															<input type="checkbox" id="@todoItem.Id" name="todoItemId" value="@todoItem.IsCompleted" class="form-check-input todo-checkbox" data-id="@todoItem.Id" @(todoItem.IsCompleted ? "checked" : "")>
+														</td>
+														<td>
+															<div id="readToDoItemText_@todoItem.Id">
+																@todoItem.ItemTitle
+															</div>
+															<!-- #region: versteckter Edit-Bereich -->
+															<div id="editToDoItemText_@todoItem.Id" style="display:none;">
+																<form asp-action="" method="post" class="form-control d-flex flex-row d-inline">
+																	<input id="toDoItemId" name="toDoItemId" type="hidden" value="@todoItem.Id">
+																	<input id="tbxToDoText_@todoItem.Id" name="txbToDoText" type="text" value="@todoItem.ItemTitle" class="m-1" />
+																	<button class="btn btn-sm btn-primary m-1" type="submit">Save</button>
+																	<button class="btn btn-sm btn-warning m-1" type="button" onclick="cancelEditToDoItemText(@todoItem.Id)">
+																		Cancel
+																	</button>
+																</form>
+															</div>
+															<!-- #endregion: versteckter Edit-Bereich -->
+														</td>
+														<td>
+															<!-- Edit -->
+															<button type="button" class="btn btn-warning m-1" onclick="toggleDiv('readToDoItemText_@todoItem.Id','editToDoItemText_@todoItem.Id')">
+																<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-fill" viewBox="0 0 16 16">
+																	<path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z" />
+																</svg>
+															</button>
+
+															<!-- Delete -->
+															<form asp-action="DeleteToDoItem" asp-route-id="@todoItem.Id" onsubmit="return confirm('Soll dieser Eintrag wirklich gelöscht werden?');" class="d-inline">
+																<button type="submit" class="btn btn-danger">
+																	<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3-fill" viewBox="0 0 16 16">
+																		<path d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5" />
+																	</svg>
+																</button>
+															</form>
+														</td>
+													</tr>
+												}
+
+											</tbody>
+										</table>
+										<!-- #endregion: ToDoItem -->
+									</div>
+
+									<div id="CreateNewToDoItemArea_@todoList.Id" class="collapse card-body">
+										<form asp-action="CreateNewToDoItem" method="post" class="form-control ">
+
+											<div class="col form-group m-2">
+												<input type="hidden" id="toDoListId" name="toDoListId" value="@todoList.Id">
+											</div>
+											<div class="col form-group m-2">
+												<input type="text" id="toDoText" name="toDoText" value="" placeholder="New ToDo" required class="form-control">
+											</div>
+											<div class="col form-group m-2">
+												<button class="btn btn-primary" type="submit">Save</button>
+												<button class="btn btn-warning" type="button"
+														data-bs-toggle="collapse"
+														data-bs-target="#CreateNewToDoItemArea_@todoList.Id">
+													Cancel
+												</button>
+											</div>
+
+										</form>
+									</div>
+
+									<div class="card-footer">
+										<button id="btnAddNewTask_@todoList.Id" class="btn btn-primary" type="button"
+												data-bs-toggle="collapse"
+												data-bs-target="#CreateNewToDoItemArea_@todoList.Id">
+											Add New Task
+										</button>
+
+
+									</div>
+								</div>
+							</div>
+						</div>
+
+					</div>
+
+					<!-- #region: edit -->
+					<!-- #region: versteckter Edit-Bereich fuer ToDoList -->
+					<div id="editToDoListTitle_@todoList.Id" style="display:none;">
+						<div class="card mb-3">
+							<div class="card-header">
+								Edit ToDoList
+							</div>
+
+							<form asp-action="" method="post" class="form-control d-flex flex-row">
+								<div class="card-body">
+									<input id="toDoListTitleId" name="toDoListTitleId" type="hidden" value="@todoList.Id">
+									<label class="label form-label  col-form-label-sm">Title:</label>
+									<div><input id="tbxToDoListTitle_@todoList.Id" name="tbxToDoTitle" type="text" value="@todoList.ListTitle" class="m-1" /></div>
+									<label class="label form-label col-form-label-sm">Description:</label>
+									<div><input id="tbxToDoListDescription_@todoList.Id" name="tbxToDoDescription" type="text" value="@todoList.ListDescription" class="m-1" size="50" /></div>
+									<button class="btn btn-sm btn-primary m-1" type="submit">Save</button>
+									<button class="btn btn-sm btn-warning m-1" type="button" onclick="toggleDiv('accordionId_@todoList.Id','editToDoListTitle_@todoList.Id')">
+										<!-- onclick="cancelEditToDoItemText(@todoList.Id)" -->
+										Cancel
+									</button>
+								</div>
+								@* <div class="card-footer">
+					
+				</div> *@
+
+							</form>
+						</div>
+					</div>
+					<!-- #endregion: versteckter Edit-Bereich fuer ToDoList -->
+					<!-- #endregion: edit -->
+				</td>
+				<td>
+					<!-- Edit Button -->
+					<button type="button" class="btn btn-warning m-1" onclick="toggleDiv('accordionId_@todoList.Id', 'editToDoListTitle_@todoList.Id')">
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-fill" viewBox="0 0 16 16">
+							<path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z" />
+						</svg>
+					</button>
+
+					<!-- Delete Button -->
+					<form asp-action="" asp-route-id="@todoList.Id" class="d-inline" onsubmit="return confirm('Soll dieser Eintrag wirklich gelöscht werden?');">
+						<!-- class="d-inline" : Delete Button: Form inline (in einer Linie mit anderen Elementen) setzen -->
+						<button type="submit" class="btn btn-danger">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3-fill" viewBox="0 0 16 16">
+								<path d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5" />
+							</svg>
+						</button>
+					</form>
+				</td>
+			</tr>
+		}
+
+	</tbody>
+
+
+</table>
+<!-- #region: javascript -->
+<script>
+
+	function toggleDiv(readToDoItemText, editToDoItemText) {
+		@* console.log("toggleDiv(id): " + id); *@
+		@* var readToDoItemText = "readToDoItemText_" + id; *@
+		@* var editToDoItemText = "editToDoItemText_" + id; *@
+		console.log("readToDoItemText: " + readToDoItemText);
+		console.log("editToDoItemText: " + editToDoItemText);
+		const readDiv = document.getElementById(readToDoItemText);
+		const editDiv = document.getElementById(editToDoItemText);
+
+		readDiv.style.display = (readDiv.style.display === "none") ? "block" : "none";
+		editDiv.style.display = (editDiv.style.display === "none") ? "block" : "none";
+	}
+
+	function cancelEditToDoItemText(id){
+		@* console.log("cancelEditToDoItemText(id): " + id); *@
+		var readToDoItemText = "readToDoItemText_" + id;
+		@* console.log("readToDoItemText: " + readToDoItemText);
+		console.log("editToDoItemText: " + editToDoItemText); *@
+
+		var toDoItemText = document.getElementById(readToDoItemText).innerText;
+		@* console.log("toDoItemText: " + toDoItemText); *@
+		var inputId = "tbxToDoText_" + id;
+		@* console.log("inputId: " + inputId); *@
+		const input = document.getElementById(inputId)
+		@* console.log("input: " + input.value); *@
+
+		if(input)
+		{
+			input.value = toDoItemText.trim();
+		}
+		else{
+			console.log("cancelEditToDoItemText(id): " + id + " | input failed");
+		}
+
+		toggleDiv(readToDoItemText, 'editToDoItemText_' + id);
+	}
+	@* ------------------------------------------------------------ *@
+	document.querySelectorAll(".todo-checkbox").forEach(cb => {
+		cb.addEventListener("change", function () {
+
+			const todoId = this.dataset.id;
+			const isDone = this.checked;
+
+			fetch('/ToDo/UpdateStatus', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'RequestVerificationToken':
+						document.querySelector('input[name="__RequestVerificationToken"]').value
+				},
+				body: JSON.stringify({
+					id: todoId,
+					isDone: isDone
+				})
+			})
+			.then(response => {
+				if (!response.ok) {
+					alert("Fehler beim Speichern");
+				}
+			});
+		});
+	});
+	@* ------------------------------------------------------------ *@
+	@* // Wenn Accordion geoeffnet wird → ID merken *@
+	document.querySelectorAll(".accordion-button").forEach(btn => {
+		btn.addEventListener("click", function () {
+			const todoId = this.dataset.todoid;
+			if (todoId) {
+				localStorage.setItem("openToDoListId", todoId);
+			}
+		});
+	});
+
+	@* // Nach Seitenreload → Accordion wieder oeffnen *@
+	document.addEventListener("DOMContentLoaded", function () {
+		const openId = localStorage.getItem("openToDoListId");
+		if (!openId) return;
+
+		const collapseEl = document.getElementById("collapse_" + openId);
+		const buttonEl = document.querySelector(
+			`[data-bs-target="#collapse_${openId}"]`
+		);
+
+		if (collapseEl && buttonEl) {
+			const bsCollapse = new bootstrap.Collapse(collapseEl, {
+				toggle: false
+			});
+			bsCollapse.show();
+
+			buttonEl.classList.remove("collapsed");
+			buttonEl.setAttribute("aria-expanded", "true");
+		}
+	});
+</script>
+<!-- #endregion: javascript -->
+
+
+<hr />
+
